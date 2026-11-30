@@ -200,3 +200,9 @@ h1 { margin-top: 0; }
 .table th, .table td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #ddd; }
 .table th { border-bottom: 2px solid #999; }
 
+/* Data forms (new user) */
+.data-form { max-width: 28rem; margin: 1rem 0; }
+.data-form label { display: block; margin-top: 0.75rem; font-weight: bold; }
+.data-form input { display: block; width: 100%; padding: 0.4rem; box-sizing: border-box; }
+.data-form button { margin-top: 1rem; padding: 0.5rem 1rem; }
+

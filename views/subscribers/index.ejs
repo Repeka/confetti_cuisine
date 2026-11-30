@@ -13,7 +13,9 @@
   <tbody>
     <% subscribers.forEach(subscriber => { %>
     <tr>
-      <td><%= subscriber.name %></td>
+           <td>
+        <a href="<%= `/subscribers/${subscriber._id}` %>"><%= subscriber.name %></a>
+      </td>
       <td><%= subscriber.email %></td>
       <td><%= subscriber.zipCode || "" %></td>
     </tr>

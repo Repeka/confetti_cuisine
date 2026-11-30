@@ -19,6 +19,25 @@ module.exports = {
     res.render("subscribers/index");
   },
 
+  // Step 1 of the show page: find one subscriber by the :id in the URL
+  show: (req, res, next) => {
+    Subscriber.findById(req.params.id)
+      .then((subscriber) => {
+        if (!subscriber) return next("route"); // no such subscriber: end at the 404 page
+        res.locals.subscriber = subscriber;
+        next();
+      })
+      .catch((error) => {
+        console.log(`Error fetching subscriber by ID: ${error.message}`);
+        next(error);
+      });
+  },
+
+  // Step 2 of the show page: render the view
+  showView: (req, res) => {
+    res.render("subscribers/show");
+  },
+
   // GET /subscribe: show the newsletter signup form
   getSubscriptionPage: (req, res) => {
     res.render("subscribe");

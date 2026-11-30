@@ -1,5 +1,6 @@
 const mongoose = require("mongoose"),
   { Schema } = mongoose,
+  Subscriber = require("./subscriber"),
   userSchema = new Schema(
     {
       name: {
@@ -44,6 +45,17 @@ const mongoose = require("mongoose"),
 // Normal function (not an arrow function) so "this" is the user.
 userSchema.virtual("fullName").get(function () {
   return [this.name.first, this.name.last].filter(Boolean).join(" ");
+});
+
+// Lesson 19: pre("save") hook. Right before a user is saved, link it to the
+// subscriber with the same email (if there is one and no link exists yet).
+// Normal function (not an arrow function) so "this" is the user. The book calls
+// next(); current Mongoose lets an async function replace it.
+userSchema.pre("save", async function () {
+  if (this.subscribedAccount === undefined) {
+    const subscriber = await Subscriber.findOne({ email: this.email });
+    if (subscriber) this.subscribedAccount = subscriber;
+  }
 });
 
 module.exports = mongoose.model("User", userSchema);

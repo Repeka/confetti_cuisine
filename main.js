@@ -33,22 +33,36 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
 // Pages
-app.get("/", homeController.showHome);
-app.get("/courses", homeController.showCourses);
-app.get("/menu", homeController.showMenu);
-app.get("/contact", homeController.showSignUp);
+// Lesson 19: a Router object organizes the routes. Every route below uses
+// "router" instead of "app"; app.use("/", router) tells Express to use it.
+const router = express.Router();
+app.use("/", router);
+
+// Pages
+router.get("/", homeController.showHome);
+router.get("/courses", homeController.showCourses);
+router.get("/menu", homeController.showMenu);
+router.get("/contact", homeController.showSignUp);
 
 // Contact form: save the message (messages.js), then show the thank-you page
-app.post("/contact", messages.saveContactMessage, homeController.postedSignUpForm);
+router.post("/contact", messages.saveContactMessage, homeController.postedSignUpForm);
 
-app.get("/subscribers", subscribersController.index, subscribersController.indexView);
-app.get("/subscribe", subscribersController.getSubscriptionPage);
-app.post("/subscribe", subscribersController.saveSubscriber);
+// Newsletter subscribers (saved in MongoDB through the Subscriber model)
+router.get("/subscribers", subscribersController.index, subscribersController.indexView);
+router.get("/subscribe", subscribersController.getSubscriptionPage);
+router.post("/subscribe", subscribersController.saveSubscriber);
+router.get("/subscribers/:id", subscribersController.show, subscribersController.showView);
 
-// Lesson 18: index pages that list every document of a model.
-// (/courses is already the public course page, so the database list lives at /courses/list)
-app.get("/users", usersController.index, usersController.indexView);
-app.get("/courses/list", coursesController.index, coursesController.indexView);
+// Users: index (Lesson 18), then new, create and show (Lesson 19).
+// "/users/new" must come BEFORE "/users/:id", or Express reads "new" as an id.
+router.get("/users", usersController.index, usersController.indexView);
+router.get("/users/new", usersController.new);
+router.post("/users/create", usersController.create, usersController.redirectView);
+router.get("/users/:id", usersController.show, usersController.showView);
+
+// Courses: the database list lives at /courses/list
+// (/courses is already the public course page)
+router.get("/courses/list", coursesController.index, coursesController.indexView);
 // Student "My messages" pages and the admin inbox
 app.use(messages);
 
