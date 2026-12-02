@@ -73,8 +73,67 @@ module.exports = {
       });
   },
 
-  // Step 2 of the show page: render the view
+   // Step 2 of the show page: render the view
   showView: (req, res) => {
     res.render("users/show");
+  },
+
+  // GET /users/:id/edit: show the form filled with the user's current data
+  edit: (req, res, next) => {
+    const userId = req.params.id;
+    User.findById(userId)
+      .then((user) => {
+        if (!user) return next("route"); // no such user: end at the 404 page
+        res.render("users/edit", { user: user });
+      })
+      .catch((error) => {
+        console.log(`Error fetching user by ID: ${error.message}`);
+        next(error);
+      });
+  },
+
+  // PUT /users/:id/update: save the edited data, then redirect to the user's page
+  update: (req, res, next) => {
+    const userId = req.params.id,
+      userParams = {
+        name: {
+          first: req.body.first,
+          last: req.body.last
+        },
+        email: req.body.email,
+        zipCode: req.body.zipCode
+      };
+
+    // The password field is left empty in the edit form; only change it when typed
+    if (req.body.password) userParams.password = req.body.password;
+
+    // runValidators makes the schema rules (zip code range...) apply to updates too
+    User.findByIdAndUpdate(userId, { $set: userParams }, { runValidators: true })
+      .then((user) => {
+        res.locals.redirect = `/users/${userId}`;
+        res.locals.user = user;
+        next();
+      })
+      .catch((error) => {
+        // Invalid data (duplicate email, bad zip...): go back to the edit form
+        console.log(`Error updating user by ID: ${error.message}`);
+        res.locals.redirect = `/users/${userId}/edit`;
+        next();
+      });
+  },
+
+  // DELETE /users/:id/delete: remove the user, then redirect to the list
+  // (the book's findByIdAndRemove no longer exists in current Mongoose)
+  delete: (req, res, next) => {
+    const userId = req.params.id;
+    User.findByIdAndDelete(userId)
+      .then(() => {
+        res.locals.redirect = "/users";
+        next();
+      })
+      .catch((error) => {
+        console.log(`Error deleting user by ID: ${error.message}`);
+        next(error);
+      });
   }
-};
+}; 

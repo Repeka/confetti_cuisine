@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const layouts = require("express-ejs-layouts");
 
+const methodOverride = require("method-override");
 const homeController = require("./controllers/homeController");
 const errorController = require("./controllers/errorController");
 
@@ -37,7 +38,11 @@ app.use(express.json());
 // "router" instead of "app"; app.use("/", router) tells Express to use it.
 const router = express.Router();
 app.use("/", router);
-
+// Lesson 20: method-override lets links and forms send PUT and DELETE requests.
+// A request with ?_method=PUT (or DELETE) is treated as that method.
+router.use(methodOverride("_method", {
+  methods: ["POST", "GET"]
+}));
 // Pages
 router.get("/", homeController.showHome);
 router.get("/courses", homeController.showCourses);
@@ -59,6 +64,9 @@ router.get("/users", usersController.index, usersController.indexView);
 router.get("/users/new", usersController.new);
 router.post("/users/create", usersController.create, usersController.redirectView);
 router.get("/users/:id", usersController.show, usersController.showView);
+router.get("/users/:id/edit", usersController.edit);
+router.put("/users/:id/update", usersController.update, usersController.redirectView);
+router.delete("/users/:id/delete", usersController.delete, usersController.redirectView);
 
 // Courses: the database list lives at /courses/list
 // (/courses is already the public course page)
