@@ -52,14 +52,16 @@ router.get("/contact", homeController.showSignUp);
 // Contact form: save the message (messages.js), then show the thank-you page
 router.post("/contact", messages.saveContactMessage, homeController.postedSignUpForm);
 
-// Newsletter subscribers (saved in MongoDB through the Subscriber model)
+// Subscribers: full CRUD (Lesson 21). "new" must come BEFORE ":id".
 router.get("/subscribers", subscribersController.index, subscribersController.indexView);
-router.get("/subscribe", subscribersController.getSubscriptionPage);
-router.post("/subscribe", subscribersController.saveSubscriber);
+router.get("/subscribers/new", subscribersController.new);
+router.post("/subscribers/create", subscribersController.create, subscribersController.redirectView);
 router.get("/subscribers/:id", subscribersController.show, subscribersController.showView);
+router.get("/subscribers/:id/edit", subscribersController.edit);
+router.put("/subscribers/:id/update", subscribersController.update, subscribersController.redirectView);
+router.delete("/subscribers/:id/delete", subscribersController.delete, subscribersController.redirectView);
 
-// Users: index (Lesson 18), then new, create and show (Lesson 19).
-// "/users/new" must come BEFORE "/users/:id", or Express reads "new" as an id.
+// Users: full CRUD (Lessons 18-20). "new" must come BEFORE ":id".
 router.get("/users", usersController.index, usersController.indexView);
 router.get("/users/new", usersController.new);
 router.post("/users/create", usersController.create, usersController.redirectView);
@@ -67,6 +69,19 @@ router.get("/users/:id", usersController.show, usersController.showView);
 router.get("/users/:id/edit", usersController.edit);
 router.put("/users/:id/update", usersController.update, usersController.redirectView);
 router.delete("/users/:id/delete", usersController.delete, usersController.redirectView);
+// (keep your existing user routes here)
+
+// Courses: full CRUD (Lesson 21). /courses is already the public course page,
+// so the database list lives at /courses/list. "new" and "list" come BEFORE ":id".
+router.get("/courses/list", coursesController.index, coursesController.indexView);
+router.get("/courses/new", coursesController.new);
+router.post("/courses/create", coursesController.create, coursesController.redirectView);
+router.get("/courses/:id", coursesController.show, coursesController.showView);
+router.get("/courses/:id/edit", coursesController.edit);
+router.put("/courses/:id/update", coursesController.update, coursesController.redirectView);
+router.delete("/courses/:id/delete", coursesController.delete, coursesController.redirectView);
+
+
 
 // Courses: the database list lives at /courses/list
 // (/courses is already the public course page)

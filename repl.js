@@ -35,11 +35,11 @@ async function run() {
   }
 
   // 4. Create a course and associate it with the subscriber
-  const testCourse = await Course.create({
+    const testCourse = await Course.create({
     title: "Tomato Land",
     description: "Locally farmed tomatoes only",
-    zipCode: 12345,
-    items: ["cherry", "heirloom"]
+    maxStudents: 20,
+    cost: 45
   });
   console.log("Created course:", testCourse.title);
 

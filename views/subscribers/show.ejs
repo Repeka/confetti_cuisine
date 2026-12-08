@@ -17,4 +17,14 @@
     <td><%= subscriber.createdAt ? subscriber.createdAt.toLocaleString() : "" %></td>
   </tr>
 </table>
-<p><a href="/subscribers">View all subscribers</a></p>
+<p>This subscriber has <%= subscriber.courses.length %> associated course(s)</p>
+<div>
+  <a href="/subscribers">View all subscribers</a>
+</div>
+<div>
+  <a href="<%= `/subscribers/${subscriber._id}/edit` %>">Edit Subscriber Details</a>
+</div>
+<div>
+  <a href="<%= `/subscribers/${subscriber._id}/delete?_method=DELETE` %>"
+     onclick="return confirm('Are you sure you want to delete this record?')">Delete</a>
+</div>

@@ -1,0 +1,19 @@
+<div class="data-form">
+  <form method="POST" action="<%= `/courses/${course._id}/update?_method=PUT` %>">
+    <h2>Edit course:</h2>
+
+    <label for="inputTitle">Title</label>
+    <input type="text" name="title" id="inputTitle" value="<%= course.title %>" placeholder="Title" required autofocus>
+
+    <label for="inputDescription">Description</label>
+    <input type="text" name="description" id="inputDescription" value="<%= course.description %>" placeholder="Description" required>
+
+    <label for="inputMaxStudents">Max students (0 = no limit set)</label>
+    <input type="number" name="maxStudents" id="inputMaxStudents" min="0" value="<%= course.maxStudents %>">
+
+    <label for="inputCost">Cost ($)</label>
+    <input type="number" name="cost" id="inputCost" min="0" step="0.01" value="<%= course.cost %>">
+
+    <button type="submit">Save</button>
+  </form>
+</div>

@@ -1,4 +1,12 @@
-const Subscriber = require("../models/subscriber");
+const Subscriber = require("../models/subscriber"),
+  // One place that picks the subscriber fields out of a form submission
+  getSubscriberParams = (body) => {
+    return {
+      name: body.name,
+      email: body.email,
+      zipCode: body.zipCode
+    };
+  };
 
 module.exports = {
   // Step 1 of the index page: run the query and store the result on res.locals
@@ -17,6 +25,36 @@ module.exports = {
   // Step 2 of the index page: render the view (it can read res.locals.subscribers)
   indexView: (req, res) => {
     res.render("subscribers/index");
+  },
+
+  // GET /subscribers/new: show the empty signup form
+  new: (req, res) => {
+    res.render("subscribers/new");
+  },
+
+  // POST /subscribers/create: save the form data, then redirectView sends the browser on
+  create: (req, res, next) => {
+    const subscriberParams = getSubscriberParams(req.body);
+    Subscriber.create(subscriberParams)
+      .then((subscriber) => {
+        res.locals.redirect = "/subscribers";
+        res.locals.subscriber = subscriber;
+        next();
+      })
+      .catch((error) => {
+        // Invalid data (duplicate email, bad zip...): go back to the form.
+        // Flash messages that explain the error come in Lesson 22.
+        console.log(`Error saving subscriber: ${error.message}`);
+        res.locals.redirect = "/subscribers/new";
+        next();
+      });
+  },
+
+  // Sends the browser to res.locals.redirect when an earlier action set one
+  redirectView: (req, res, next) => {
+    const redirectPath = res.locals.redirect;
+    if (redirectPath) res.redirect(redirectPath);
+    else next();
   },
 
   // Step 1 of the show page: find one subscriber by the :id in the URL
@@ -38,27 +76,52 @@ module.exports = {
     res.render("subscribers/show");
   },
 
-  // GET /subscribe: show the newsletter signup form
-  getSubscriptionPage: (req, res) => {
-    res.render("subscribe");
-  },
-
-  // POST /subscribe: save the posted form data as a new Subscriber
-  saveSubscriber: (req, res) => {
-    const newSubscriber = new Subscriber({
-      name: req.body.name,
-      email: req.body.email,
-      zipCode: req.body.zipCode
-    });
-
-    newSubscriber
-      .save()
-      .then(() => {
-        res.render("subscribed", { name: newSubscriber.name });
+  // GET /subscribers/:id/edit: show the form filled with the subscriber's data
+  edit: (req, res, next) => {
+    Subscriber.findById(req.params.id)
+      .then((subscriber) => {
+        if (!subscriber) return next("route");
+        res.render("subscribers/edit", { subscriber: subscriber });
       })
       .catch((error) => {
-        // plain text so posted values are never interpreted as HTML
-        res.status(400).type("text").send(error.message);
+        console.log(`Error fetching subscriber by ID: ${error.message}`);
+        next(error);
+      });
+  },
+
+  // PUT /subscribers/:id/update: save the edited data, then show the subscriber
+  update: (req, res, next) => {
+    const subscriberId = req.params.id,
+      subscriberParams = getSubscriberParams(req.body);
+
+    // runValidators makes the schema rules apply to updates too
+    Subscriber.findByIdAndUpdate(
+      subscriberId,
+      { $set: subscriberParams },
+      { runValidators: true }
+    )
+      .then((subscriber) => {
+        res.locals.redirect = `/subscribers/${subscriberId}`;
+        res.locals.subscriber = subscriber;
+        next();
+      })
+      .catch((error) => {
+        console.log(`Error updating subscriber by ID: ${error.message}`);
+        res.locals.redirect = `/subscribers/${subscriberId}/edit`;
+        next();
+      });
+  },
+
+  // DELETE /subscribers/:id/delete: remove the subscriber, then show the list
+  delete: (req, res, next) => {
+    Subscriber.findByIdAndDelete(req.params.id)
+      .then(() => {
+        res.locals.redirect = "/subscribers";
+        next();
+      })
+      .catch((error) => {
+        console.log(`Error deleting subscriber by ID: ${error.message}`);
+        next(error);
       });
   }
 };

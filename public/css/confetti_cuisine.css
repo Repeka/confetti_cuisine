@@ -1,3 +1,9 @@
+/* Brand colours: change these two values to re-colour the whole site */
+:root {
+  --brand: #1f4e79;      /* navy blue: nav bar, buttons, accents */
+  --brand-dark: #163a5a; /* darker navy: hover states */
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -17,7 +23,7 @@ body {
   gap: 10px;
   padding: 1.2rem 1rem 1.6rem;
   background: #fff;
-  border-bottom: 7px solid #e2492a;
+  border-bottom: 7px solid #1f4e79;
   box-shadow: 0 8px 14px rgba(0, 0, 0, 0.25);
 }
 .navbar a {
@@ -26,10 +32,10 @@ body {
   text-align: center;
   font-size: 0.85rem;
   color: #fff;
-  background: #e2562a;
+  background: #1f4e79;
   text-decoration: none;
 }
-.navbar a:hover { background: #c44420; }
+.navbar a:hover { background: #163a5a; }
 .navbar .brand {
   flex: 0 0 100%;
   width: auto;
@@ -206,3 +212,14 @@ h1 { margin-top: 0; }
 .data-form input { display: block; width: 100%; padding: 0.4rem; box-sizing: border-box; }
 .data-form button { margin-top: 1rem; padding: 0.5rem 1rem; }
 
+/* Match the new pages (users, subscribers, forms) to the brand colour */
+.table a { color: var(--brand); }
+.table a:hover { color: var(--brand-dark); }
+.data-form button {
+  background: var(--brand);
+  color: #fff;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.data-form button:hover { background: var(--brand-dark); }

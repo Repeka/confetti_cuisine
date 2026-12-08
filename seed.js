@@ -1,7 +1,8 @@
 // Run with: node seed.js
-// Clears the subscribers collection and loads some sample subscribers.
+// Clears the subscribers and courses collections and loads sample data.
 const mongoose = require("mongoose"),
-  Subscriber = require("./models/subscriber");
+  Subscriber = require("./models/subscriber"),
+  Course = require("./models/course");
 
 const contacts = [
   { name: "Jon Wexler", email: "jon@jonwexler.com", zipCode: 10016 },
@@ -9,18 +10,26 @@ const contacts = [
   { name: "Professor Souffle", email: "souffle@confettiCuisine.com", zipCode: 19103 }
 ];
 
-mongoose.connect("mongodb://localhost:27017/confetti_cuisine");
+const courses = [
+  { title: "Italian Pasta from Scratch", description: "Hand-made pasta and three classic sauces", maxStudents: 12, cost: 50 },
+  { title: "Knife Skills 101", description: "Safe, fast and precise cutting techniques", maxStudents: 10, cost: 25 },
+  { title: "Weeknight Stir-Fry", description: "Quick wok dinners in under 30 minutes", maxStudents: 15, cost: 30 }
+];
 
-Subscriber.deleteMany()
-  .exec()
-  .then(() => {
-    console.log("Subscriber data is empty!");
-    return Promise.all(contacts.map((c) => Subscriber.create(c)));
-  })
-  .then((results) => {
-    console.log(JSON.stringify(results, null, 2));
-  })
-  .catch((error) => {
-    console.log(`ERROR: ${error}`);
-  })
+async function seed() {
+  await mongoose.connect("mongodb://localhost:27017/confetti_cuisine");
+
+  await Subscriber.deleteMany({});
+  await Course.deleteMany({});
+  console.log("Subscriber and course data is empty!");
+
+  const savedSubscribers = await Promise.all(contacts.map((c) => Subscriber.create(c)));
+  const savedCourses = await Promise.all(courses.map((c) => Course.create(c)));
+
+  console.log(JSON.stringify(savedSubscribers, null, 2));
+  console.log(JSON.stringify(savedCourses, null, 2));
+}
+
+seed()
+  .catch((error) => console.log(`ERROR: ${error}`))
   .then(() => mongoose.connection.close());
