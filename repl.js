@@ -3,7 +3,7 @@
 // WARNING: it clears the subscribers and courses collections first.
 const mongoose = require("mongoose"),
   Subscriber = require("./models/subscriber"),
-    Course = require("./models/course"),
+  Course = require("./models/course"),
   User = require("./models/user");
 
 async function run() {
@@ -35,7 +35,7 @@ async function run() {
   }
 
   // 4. Create a course and associate it with the subscriber
-    const testCourse = await Course.create({
+  const testCourse = await Course.create({
     title: "Tomato Land",
     description: "Locally farmed tomatoes only",
     maxStudents: 20,
@@ -58,15 +58,18 @@ async function run() {
   const local = await testSubscriber.findLocalSubscribers();
   console.log("Local subscribers:", local.map((s) => s.name));
 
-   // ---- Lesson 18: User model ----
+  // ---- Lesson 18: User model ----
   await User.deleteMany({});
 
   // 8. Create a user (note the extra space after "Wexler": trim removes it)
-  const testUser = await User.create({
-    name: { first: "Jon", last: "Wexler " },
-    email: "jon@jonwexler.com",
-    password: "pass123" // plain text for this unit only; never use a real password
-  });
+  // Lesson 24: User.register (passport-local-mongoose) saves the user with a salted hash
+  const testUser = await User.register(
+    new User({
+      name: { first: "Jon", last: "Wexler " },
+      email: "jon@jonwexler.com"
+    }),
+    "pass123" // use a fake password in tests
+  );
   console.log("User last name saved as:", JSON.stringify(testUser.name.last));
   console.log("Virtual fullName:", testUser.fullName);
   console.log("Has createdAt/updatedAt:", Boolean(testUser.createdAt && testUser.updatedAt));
@@ -80,7 +83,7 @@ async function run() {
 
   // 10. fullName is virtual, so it is not stored in MongoDB
   const raw = await User.collection.findOne({ _id: testUser._id });
-  console.log("fullName stored in the database?", "fullName" in raw); 
+  console.log("fullName stored in the database?", "fullName" in raw);
 }
 
 run()

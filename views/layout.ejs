@@ -13,12 +13,36 @@
     <a href="/courses">Courses</a>
     <a href="/menu">Menu</a>
     <a href="/contact">Contact</a>
-    <a href="/subscribe">Subscribe</a>
+    <a href="/subscribers/new">Subscribe</a>
+    <a href="/chat">Chat</a>
     <a href="/my-messages">My messages</a>
+    <%# Lessons 26-29: opens the courses window (see courses/_coursesModal.ejs) %>
+    <button type="button" id="modal-button" class="nav-button">Latest Courses</button>
+    <%# Lesson 24: show who is logged in, with a log out link %>
+    <% if (typeof loggedIn !== "undefined" && loggedIn) { %>
+      <a href="<%= `/users/${currentUser._id}` %>"><%= currentUser.fullName || currentUser.email %></a>
+      <a href="/users/logout">Log out</a>
+    <% } else { %>
+      <a href="/users/login">Log In</a>
+    <% } %>
   </nav>
   <main class="container">
+    <%# Lesson 22: flash messages (success / error) from the previous request %>
+    <% if (typeof flashMessages !== "undefined" && flashMessages) { %>
+      <div class="flashes">
+        <% (flashMessages.success || []).forEach(function (message) { %>
+          <div class="flash success"><%= message %></div>
+        <% }); %>
+        <% (flashMessages.error || []).forEach(function (message) { %>
+          <div class="flash error"><%= message %></div>
+        <% }); %>
+      </div>
+    <% } %>
     <%- body %>
   </main>
+  <%- include("courses/_coursesModal") %>
+  <%# Lesson 30: the socket.io client library is served by the socket.io package itself %>
+  <script src="/socket.io/socket.io.js"></script>
   <script src="/js/confettiCuisine.js"></script>
 </body>
 </html>

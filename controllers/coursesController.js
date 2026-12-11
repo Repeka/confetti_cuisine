@@ -1,4 +1,6 @@
 const Course = require("../models/course"),
+  User = require("../models/user"),
+  httpStatus = require("http-status-codes"),
   // One place that picks the course fields out of a form submission
   getCourseParams = (body) => {
     return {
@@ -38,14 +40,15 @@ module.exports = {
     const courseParams = getCourseParams(req.body);
     Course.create(courseParams)
       .then((course) => {
+        req.flash("success", `Course "${course.title}" created successfully!`);
         res.locals.redirect = "/courses/list";
         res.locals.course = course;
         next();
       })
       .catch((error) => {
-        // Invalid data (duplicate title, negative cost...): go back to the form.
-        // Flash messages that explain the error come in Lesson 22.
+        // Invalid data (duplicate title, negative cost...): go back to the form
         console.log(`Error saving course: ${error.message}`);
+        req.flash("error", `Failed to create course because: ${error.message}.`);
         res.locals.redirect = "/courses/new";
         next();
       });
@@ -98,12 +101,14 @@ module.exports = {
     // runValidators makes the schema rules (no negative cost...) apply to updates too
     Course.findByIdAndUpdate(courseId, { $set: courseParams }, { runValidators: true })
       .then((course) => {
+        req.flash("success", "Course updated successfully!");
         res.locals.redirect = `/courses/${courseId}`;
         res.locals.course = course;
         next();
       })
       .catch((error) => {
         console.log(`Error updating course by ID: ${error.message}`);
+        req.flash("error", `Failed to update course because: ${error.message}.`);
         res.locals.redirect = `/courses/${courseId}/edit`;
         next();
       });
@@ -113,12 +118,69 @@ module.exports = {
   delete: (req, res, next) => {
     Course.findByIdAndDelete(req.params.id)
       .then(() => {
+        req.flash("success", "Course deleted successfully!");
         res.locals.redirect = "/courses/list";
         next();
       })
       .catch((error) => {
         console.log(`Error deleting course by ID: ${error.message}`);
+        req.flash("error", `Failed to delete course because: ${error.message}.`);
+        res.locals.redirect = "/courses/list";
+        next();
+      });
+  },
+
+  // ---- Lessons 27-29: JSON actions used by the /api routes ----
+
+  // Marks each course with joined: true/false for the user who is asking.
+  // req.apiUser is set by usersController.verifyApiAccess.
+  filterUserCourses: (req, res, next) => {
+    const user = req.apiUser;
+    if (user) {
+      res.locals.courses = res.locals.courses.map((course) => {
+        const userJoined = user.courses.some((userCourse) => userCourse.equals(course._id));
+        // toObject() turns the Mongoose document into a plain object we can add to
+        return Object.assign(course.toObject(), { joined: userJoined });
+      });
+    }
+    next();
+  },
+
+  // POST /api/courses/:id/join: add the course to the asking user's courses.
+  // $addToSet adds the id only if it is not already in the array (no duplicates).
+  join: (req, res, next) => {
+    const courseId = req.params.id,
+      user = req.apiUser;
+
+    if (!user) return next(new Error("User must log in."));
+
+    User.findByIdAndUpdate(user._id, { $addToSet: { courses: courseId } })
+      .then(() => {
+        res.locals.success = true;
+        next();
+      })
+      .catch((error) => {
         next(error);
       });
+  },
+
+  // Sends the JSON answer. Only the fields we choose are sent, never all of
+  // res.locals (that holds currentUser with its password hash and salt).
+  respondJSON: (req, res) => {
+    res.json({
+      status: httpStatus.OK,
+      data: {
+        courses: res.locals.courses,
+        success: res.locals.success
+      }
+    });
+  },
+
+  // Error handler for the API (four arguments): answer with JSON, not an HTML page
+  errorJSON: (error, req, res, next) => {
+    res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+      status: httpStatus.INTERNAL_SERVER_ERROR,
+      message: error && error.message ? error.message : "Unknown Error."
+    });
   }
 };

@@ -23,5 +23,10 @@ module.exports = {
 
   postedSignUpForm: (req, res) => {
     res.render("thanks");
+  },
+
+  // Lesson 30: the live chat page
+  chat: (req, res) => {
+    res.render("chat");
   }
 };

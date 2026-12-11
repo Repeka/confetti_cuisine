@@ -23,6 +23,10 @@
   </h4>
 <% } %>
 <p>This user is enrolled in <%= user.courses.length %> course(s)</p>
+<%# Lesson 28: the API token is secret, so only the owner of the account sees it %>
+<% if (loggedIn && currentUser._id.equals(user._id) && user.apiToken) { %>
+  <p>Your API token: <code><%= user.apiToken %></code></p>
+<% } %>
 <div>
   <a href="/users">View all users</a>
 </div>

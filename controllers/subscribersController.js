@@ -37,14 +37,15 @@ module.exports = {
     const subscriberParams = getSubscriberParams(req.body);
     Subscriber.create(subscriberParams)
       .then((subscriber) => {
+        req.flash("success", `${subscriber.name} subscribed successfully!`);
         res.locals.redirect = "/subscribers";
         res.locals.subscriber = subscriber;
         next();
       })
       .catch((error) => {
-        // Invalid data (duplicate email, bad zip...): go back to the form.
-        // Flash messages that explain the error come in Lesson 22.
+        // Invalid data (duplicate email, bad zip...): go back to the form
         console.log(`Error saving subscriber: ${error.message}`);
+        req.flash("error", `Failed to subscribe because: ${error.message}.`);
         res.locals.redirect = "/subscribers/new";
         next();
       });
@@ -101,12 +102,14 @@ module.exports = {
       { runValidators: true }
     )
       .then((subscriber) => {
+        req.flash("success", "Subscriber updated successfully!");
         res.locals.redirect = `/subscribers/${subscriberId}`;
         res.locals.subscriber = subscriber;
         next();
       })
       .catch((error) => {
         console.log(`Error updating subscriber by ID: ${error.message}`);
+        req.flash("error", `Failed to update subscriber because: ${error.message}.`);
         res.locals.redirect = `/subscribers/${subscriberId}/edit`;
         next();
       });
@@ -116,12 +119,15 @@ module.exports = {
   delete: (req, res, next) => {
     Subscriber.findByIdAndDelete(req.params.id)
       .then(() => {
+        req.flash("success", "Subscriber deleted successfully!");
         res.locals.redirect = "/subscribers";
         next();
       })
       .catch((error) => {
         console.log(`Error deleting subscriber by ID: ${error.message}`);
-        next(error);
+        req.flash("error", `Failed to delete subscriber because: ${error.message}.`);
+        res.locals.redirect = "/subscribers";
+        next();
       });
   }
 };

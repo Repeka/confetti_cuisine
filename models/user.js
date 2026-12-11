@@ -1,4 +1,9 @@
 const mongoose = require("mongoose"),
+  crypto = require("crypto"),
+  // Newer versions of this package are ES modules: with require() the plugin
+// function is in ".default". Older versions export the function directly.
+passportLocalMongooseModule = require("passport-local-mongoose"),
+passportLocalMongoose = passportLocalMongooseModule.default || passportLocalMongooseModule,
   { Schema } = mongoose,
   Subscriber = require("./subscriber"),
   userSchema = new Schema(
@@ -24,16 +29,15 @@ const mongoose = require("mongoose"),
         min: [10000, "Zip code too short"],
         max: 99999
       },
-      // WARNING: plain text for this unit only (the book hashes passwords in Unit 5).
-      // Never use a real password while testing.
-      password: {
-        type: String,
-        required: true
-      },
+      // Lesson 24: there is no "password" field any more. The passport-local-mongoose
+      // plugin below adds "hash" and "salt" fields and does the hashing itself.
+
       // many-to-many: a user can be enrolled in many courses
       courses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
       // one-to-one: a user can be linked to one subscriber account
-      subscribedAccount: { type: Schema.Types.ObjectId, ref: "Subscriber" }
+      subscribedAccount: { type: Schema.Types.ObjectId, ref: "Subscriber" },
+      // Lesson 28: a personal token for using the API without a browser
+      apiToken: { type: String }
     },
     {
       // adds createdAt and updatedAt
@@ -56,6 +60,22 @@ userSchema.pre("save", async function () {
     const subscriber = await Subscriber.findOne({ email: this.email });
     if (subscriber) this.subscribedAccount = subscriber;
   }
+});
+
+// Lesson 28: give every user a random API token the first time they are saved.
+// (The book uses the rand-token package; Node's built-in crypto does the same job.)
+userSchema.pre("save", function () {
+  if (!this.apiToken) this.apiToken = crypto.randomBytes(8).toString("hex"); // 16 characters
+});
+
+// Lesson 24: passport-local-mongoose hashes and salts the password (register,
+// setPassword) and checks it at login (authenticate). usernameField "email" means
+// users log in with their email address instead of a "username".
+// usernameLowerCase makes the email match whatever capital letters the user types.
+// This line must come BEFORE mongoose.model(...).
+userSchema.plugin(passportLocalMongoose, {
+  usernameField: "email",
+  usernameLowerCase: true
 });
 
 module.exports = mongoose.model("User", userSchema);
